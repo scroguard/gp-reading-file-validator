@@ -41,7 +41,7 @@ User-supplied sample files are real production files containing customer names a
 
 ## Error reporting requirements
 
-Report **all** errors, grouped by account, under a summary table that counts each kind of problem. An account is one CUS and everything under it until the next CUS or route trailer: an optional CSX, then one or more meters (see hierarchy below). Section headings read "NAME — account # X, route Y, starting on line N". Names in real files are "LAST, FIRST", so there is no possessive form. The PDF adds "contains the following errors:".
+Report **all** errors, grouped by account, under a summary table that counts each kind of problem. An account is one CUS and everything under it until the next CUS or route trailer: an optional CSX, then one or more meters (see hierarchy below). Section headings read "NAME — account # X, meter # M, route Y, starting on line N" (user request: many utilities track customers by meter number). An account with several meters lists them all ("meters # M1, M2"; after five, "and N more"); `grouping.meter_label` builds this part for every format. Names in real files are "LAST, FIRST", so there is no possessive form. The PDF adds "contains the following errors:".
 
 Each error in the group gives the record type, **line number**, **byte range** (1-based, as in the guides), the field's purpose and allowed content, and what was found:
 

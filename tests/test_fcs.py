@@ -117,7 +117,7 @@ def test_csv_grouped_by_account():
     report, _ = run_csv(csv_file(rows))
     assert report.account_count == 2 and report.route_count == 1
     [bad] = [s for s in report.sections if s.issues]
-    assert bad.title == "SMITH JOHN — account # 1001, route ROUTE001, starting on line 2"
+    assert bad.title == "SMITH JOHN — account # 1001, meter # M1001, route ROUTE001, starting on line 2"
 
 
 def test_xml_uploaded_as_csv():
@@ -253,3 +253,9 @@ def test_xml_entity_expansion_is_not_resolved():
 def test_empty_upload(fmt):
     report = validate(b"", "x", fmt)
     assert report.errors == 1
+
+
+def test_xml_account_heading_includes_meter_number():
+    report, _ = run_xml(xml_file())
+    [acct] = [s for s in report.sections if s.kind == "account"]
+    assert acct.title.startswith("SMITH JOHN — account # 1001, meter # M1001, route ROUTE001")

@@ -13,7 +13,7 @@ from __future__ import annotations
 from lxml import etree
 
 from .fcs_spec import Entity, FcsSpec, check_value, load_xml_spec
-from .grouping import Grouping
+from .grouping import Grouping, meter_label
 from .issues import Issue, Severity
 
 
@@ -304,7 +304,8 @@ class XmlChecker:
         idx = len(self.grouping.accounts)
         who = name or "Unnamed customer"
         label = f"account # {acct}" if acct else "no account number"
-        self.grouping.accounts.append((f"{who} — {label}, route {route or '(unknown)'}, starting on line "
+        meters = meter_label((m.findtext(f"{{{ns}}}MeterNumber") or "").strip() for m in cust.iter(f"{{{ns}}}Meter"))
+        self.grouping.accounts.append((f"{who} — {label}, {meters}, route {route or '(unknown)'}, starting on line "
                                        f"{cust.sourceline}", cust.sourceline))
         self.own(cust, ("account", idx))
 

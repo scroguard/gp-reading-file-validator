@@ -361,7 +361,7 @@ def test_issues_are_grouped_by_account():
     report, _ = run(build_file(body))
     bad = [s for s in report.sections if s.kind == "account" and s.issues]
     assert len(bad) == 1
-    assert bad[0].title == f"DOE, JANE — account # 100201, route {ROUTE}, starting on line 8"
+    assert bad[0].title == f"DOE, JANE — account # 100201, meter # M1001, route {ROUTE}, starting on line 8"
     assert report.accounts_with_errors == 1
     [row] = report.summary
     assert row.count == 1 and row.accounts == 1 and row.first_line == 9

@@ -8,7 +8,7 @@ from datetime import datetime
 
 from . import mvrs
 from .fields import FieldChecker
-from .grouping import Grouping
+from .grouping import Grouping, meter_label
 from .issues import Issue, Severity
 from .lines import check_framing, split_lines
 from .spec import load_format
@@ -187,7 +187,8 @@ def _validate_mvrs(content: bytes) -> tuple[list[Issue], Grouping, str]:
 
 def _account_title(acct: mvrs.Account, route: str) -> str:
     # Names are usually "LAST, FIRST" in host files, so no possessive form.
-    parts = [f"account # {acct.account_number}" if acct.account_number else "no account number", f"route {route}"]
+    parts = [f"account # {acct.account_number}" if acct.account_number else "no account number",
+             meter_label(m.mtr.val("meter_number") for m in acct.meters), f"route {route}"]
     who = acct.name or "Unnamed customer"
     return f"{who} \u2014 {', '.join(parts)}, starting on line {acct.cus.n}"
 

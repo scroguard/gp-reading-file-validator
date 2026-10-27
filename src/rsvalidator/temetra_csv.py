@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 from .fcs_csv import decode
-from .grouping import Grouping
+from .grouping import Grouping, meter_label
 from .issues import Issue, Severity
 
 FORMATS_DIR = Path(__file__).parent / "formats"
@@ -108,6 +108,7 @@ def validate_temetra_csv(content: bytes, filename: str = "") -> tuple[list[Issue
     crefs: dict[str, list[tuple[int, str]]] = {}  # CREF -> [(line, METERSERIAL)]
     groups: list[tuple[str, str, str, int]] = []  # (route, account, name, first line)
     routes: dict[str, int] = {}
+    headings: list[tuple[str, str, str, str, int, list[str]]] = []  # (account, name, route, CREF, line, serials)
     for n, values in data:
         get = lambda name: values[by[name].index - 1].strip() if name in by and by[name].index <= len(values) else ""
         if "IGNORE" in by and get("IGNORE").lower() in ("yes", "true"):
@@ -126,9 +127,9 @@ def validate_temetra_csv(content: bytes, filename: str = "") -> tuple[list[Issue
         if not groups or not account or groups[-1][1] != account or groups[-1][0] != route:
             key = account or get("METERSERIAL") or get("CREF")
             groups.append((route, account, name_ or key, n))
-            label = (f"{name_ or 'Unnamed customer'} — account # {account}" if account
-                     else f"Meter {get('METERSERIAL') or '(no serial)'}" + (f" (CREF {get('CREF')})" if get("CREF") else ""))
-            grouping.accounts.append((f"{label}{', route ' + route if route else ''}, starting on line {n}", n))
+            grouping.accounts.append(("", n))  # title is set once all of the account's meters are known
+            headings.append((account, name_, route, get("CREF"), n, []))
+        headings[-1][5].append(get("METERSERIAL"))
         grouping.owner[n] = ("account", len(grouping.accounts) - 1)
 
         for col in columns:
@@ -137,7 +138,15 @@ def validate_temetra_csv(content: bytes, filename: str = "") -> tuple[list[Issue
             issues += _check_value(rules, n, col, values[col.index - 1], unique_seen)
         issues += _row_rules(n, get, by, ftype)
         issues += _duplicate_cref(n, get, by, crefs)
+    grouping.accounts = [(_account_title(*h), h[4]) for h in headings]
     return issues, grouping
+
+
+def _account_title(account: str, name: str, route: str, cref: str, line: int, serials: list[str]) -> str:
+    meters = meter_label(serials)
+    label = (f"{name or 'Unnamed customer'} — account # {account}, {meters}" if account
+             else f"{meters[0].upper()}{meters[1:]}" + (f" (CREF {cref})" if cref else ""))
+    return f"{label}{', route ' + route if route else ''}, starting on line {line}"
 
 
 def _header(rules, hline, header, issues) -> list[Col]:

@@ -243,3 +243,11 @@ def test_meter_units_are_not_case_sensitive():
         assert issues == [], units
     _, issues = run(tcsv([row(0, METERUNITS="litres")]))
     assert codes(issues, Severity.WARNING) == ["value-not-listed"]
+
+
+def test_account_headings_include_meter_numbers():
+    rows = [row(0), row(1, ACCOUNTREF="A100"), row(2, ACCOUNTREF="")]
+    report, _ = run(tcsv(rows))
+    titles = [s.title for s in report.sections if s.kind == "account"]
+    assert titles == ["SMITH JOHN — account # A100, meters # 1234567, 1234568, route Route 1, starting on line 2",
+                      "Meter # 1234569 (CREF C002), route Route 1, starting on line 4"]

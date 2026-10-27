@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from .fcs_spec import Element, FcsSpec, check_value, load_fcs
-from .grouping import Grouping
+from .grouping import Grouping, meter_label
 from .issues import Issue, Severity
 
 
@@ -104,7 +104,8 @@ def validate_csv(content: bytes) -> tuple[list[Issue], Grouping]:
         idx = len(grouping.accounts)
         who = g.name or "Unnamed customer"
         acct = f"account # {g.account}" if g.account else "no account number"
-        grouping.accounts.append((f"{who} — {acct}, route {g.route or '(blank)'}, starting on line {g.first_line}",
+        meters = meter_label(_value(r, by_name.get("Meter.MeterNumber")) for r in g.rows)
+        grouping.accounts.append((f"{who} — {acct}, {meters}, route {g.route or '(blank)'}, starting on line {g.first_line}",
                                   g.first_line))
         for r in g.rows:
             grouping.owner[r.line] = ("account", idx)
